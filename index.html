@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>CARFIX</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+  <!-- PANTALLA INICIO -->
+  <section class="inicio-container">
+
+    <!-- IZQUIERDA -->
+    <div class="info-panel">
+
+      <h1>
+        CARFIX
+      </h1>
+
+      <h2>
+        Sistema Inteligente de Inventario Automotriz
+      </h2>
+
+      <p>
+        Carfix es un sistema web diseñado para automatizar la gestión de productos
+        y almacenes de refaccionarias automotrices.
+      </p>
+
+      <div class="funciones">
+
+        <div class="funcion">
+          ✔ Gestión de productos
+        </div>
+
+        <div class="funcion">
+          ✔ Entradas y salidas de inventario
+        </div>
+
+        <div class="funcion">
+          ✔ Dashboard en tiempo real
+        </div>
+
+        <div class="funcion">
+          ✔ Roles y permisos
+        </div>
+
+        <div class="funcion">
+          ✔ Exportación de reportes
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- LOGIN -->
+    <div class="login-panel">
+
+      <div class="login-box">
+
+        <h2>
+          Iniciar Sesión
+        </h2>
+
+        <input
+          type="text"
+          id="usuario"
+          placeholder="Nombre de usuario"
+        >
+
+        <select id="rol">
+
+          <option value="admin">
+            Administrador
+          </option>
+
+          <option value="encargado">
+            Encargado
+          </option>
+
+          <option value="empleado">
+            Empleado
+          </option>
+
+        </select>
+
+        <button id="loginBtn">
+          Entrar al Sistema
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- APP -->
+  <div id="app">
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+
+      <h1 class="logo">
+        CARFIX
+      </h1>
+
+      <div class="navbar-right">
+
+        <span id="usuarioActivo"></span>
+
+        <button class="menu-btn" data-section="dashboard">
+          Dashboard
+        </button>
+
+        <button class="menu-btn" data-section="productos">
+          Productos
+        </button>
+
+        <button class="menu-btn" data-section="movimientos">
+          Movimientos
+        </button>
+
+        <button class="menu-btn" data-section="roles">
+          Roles
+        </button>
+
+        <button class="menu-btn" data-section="reportes">
+          Reportes
+        </button>
+
+      </div>
+
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="section">
+
+      <h2>
+        Dashboard
+      </h2>
+
+      <div class="cards">
+
+        <div class="card">
+
+          <h3>
+            Productos
+          </h3>
+
+          <p id="totalProductos">
+            0
+          </p>
+
+        </div>
+
+        <div class="card">
+
+          <h3>
+            Stock Total
+          </h3>
+
+          <p id="stockTotal">
+            0
+          </p>
+
+        </div>
+
+        <div class="card">
+
+          <h3>
+            Stock Bajo
+          </h3>
+
+          <p id="stockBajo">
+            0
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- PRODUCTOS -->
+    <section id="productos" class="section">
+
+      <h2>
+        Gestión de Productos
+      </h2>
+
+      <div class="acciones">
+
+        <input
+          type="text"
+          id="nombreProducto"
+          placeholder="Nombre del producto"
+        >
+
+        <input
+          type="number"
+          id="stockProducto"
+          placeholder="Stock"
+        >
+
+        <button id="agregarProducto">
+          Agregar Producto
+        </button>
+
+      </div>
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Producto</th>
+            <th>Stock</th>
+            <th>Editar</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="tablaProductos"></tbody>
+
+      </table>
+
+    </section>
+
+    <!-- MOVIMIENTOS -->
+    <section id="movimientos" class="section">
+
+      <h2>
+        Movimientos de Inventario
+      </h2>
+
+      <div class="acciones">
+
+        <select id="productoMovimiento"></select>
+
+        <input
+          type="number"
+          id="cantidadMovimiento"
+          placeholder="Cantidad"
+        >
+
+        <button id="entradaBtn">
+          Entrada
+        </button>
+
+        <button id="salidaBtn">
+          Salida
+        </button>
+
+      </div>
+
+      <table>
+
+        <thead>
+
+          <tr>
+
+            <th>Producto</th>
+            <th>Tipo</th>
+            <th>Cantidad</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="tablaMovimientos"></tbody>
+
+      </table>
+
+    </section>
+
+    <!-- ROLES -->
+    <section id="roles" class="section">
+
+      <h2>
+        Gestión de Roles
+      </h2>
+
+      <p id="rolActual"></p>
+
+    </section>
+
+    <!-- REPORTES -->
+    <section id="reportes" class="section">
+
+      <h2>
+        Exportar Reportes
+      </h2>
+
+      <button id="exportarBtn">
+        Descargar Reporte
+      </button>
+
+    </section>
+
+  </div>
+
+  <script src="script.js"></script>
+
+</body>
+
+</html>
