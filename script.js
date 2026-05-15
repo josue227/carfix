@@ -103,7 +103,12 @@ document.querySelectorAll(".menu-btn").forEach(function (btn) {
       section.classList.remove("active");
     });
 
+    document.querySelectorAll(".menu-btn").forEach(function (menuBtn) {
+      menuBtn.classList.remove("active-menu");
+    });
+
     document.getElementById(sectionId).classList.add("active");
+    btn.classList.add("active-menu");
   });
 });
 
@@ -278,11 +283,23 @@ function cargarMovimientos() {
   tablaMovimientos.innerHTML = "";
 
   movimientos.forEach(function (mov) {
+    const claseTipo = mov.tipo === "Entrada" ? "entrada" : "salida";
+    const simbolo = mov.tipo === "Entrada" ? "↑" : "↓";
+    const signo = mov.tipo === "Entrada" ? "+" : "-";
+
     tablaMovimientos.innerHTML += `
       <tr>
+        <td>
+          <span class="${claseTipo}">
+            ${simbolo} ${mov.tipo}
+          </span>
+        </td>
         <td>${mov.producto}</td>
-        <td>${mov.tipo}</td>
-        <td>${mov.cantidad}</td>
+        <td>
+          <span class="${claseTipo}">
+            ${signo}${mov.cantidad}
+          </span>
+        </td>
         <td>${mov.usuario}</td>
         <td>${mov.fecha}</td>
       </tr>
@@ -357,3 +374,5 @@ document.getElementById("exportarBtn").addEventListener("click", function () {
   enlace.download = "reporte-carfix.txt";
   enlace.click();
 });
+
+document.querySelector('[data-section="dashboard"]').classList.add("active-menu");
