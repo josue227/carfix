@@ -1,378 +1,359 @@
-// LOGIN
-const loginBtn = document.getElementById('loginBtn');
+const loginForm = document.getElementById("loginForm");
+const loginPage = document.getElementById("loginPage");
+const app = document.getElementById("app");
 
-const app = document.getElementById('app');
+const usuarioInput = document.getElementById("usuario");
+const passwordInput = document.getElementById("password");
+const rolInput = document.getElementById("rol");
 
-const rolActual = document.getElementById('rolActual');
+const usuarioActivoSpan = document.getElementById("usuarioActivo");
+const rolActivoSpan = document.getElementById("rolActivo");
 
-let usuarioRol = '';
+const logoutBtn = document.getElementById("logoutBtn");
 
-// PRODUCTOS
-let productos = [
+const nombreProducto = document.getElementById("nombreProducto");
+const stockProducto = document.getElementById("stockProducto");
+const agregarProductoBtn = document.getElementById("agregarProducto");
+const tablaProductos = document.getElementById("tablaProductos");
 
-  {
-    nombre: 'Filtro de Aceite',
-    stock: 10
-  },
+const productoMovimiento = document.getElementById("productoMovimiento");
+const cantidadMovimiento = document.getElementById("cantidadMovimiento");
+const entradaBtn = document.getElementById("entradaBtn");
+const salidaBtn = document.getElementById("salidaBtn");
+const tablaMovimientos = document.getElementById("tablaMovimientos");
 
-  {
-    nombre: 'Balatas',
-    stock: 5
-  },
+const totalProductos = document.getElementById("totalProductos");
+const stockTotal = document.getElementById("stockTotal");
+const stockBajo = document.getElementById("stockBajo");
+const rolActual = document.getElementById("rolActual");
 
-  {
-    nombre: 'Batería LTH',
-    stock: 3
-  }
+let usuarioActivo = "";
+let usuarioRol = "";
 
+let productos = JSON.parse(localStorage.getItem("productos")) || [
+  { nombre: "Filtro de aceite", stock: 10 },
+  { nombre: "Bujía", stock: 5 },
+  { nombre: "Balata", stock: 2 }
 ];
 
-// MOVIMIENTOS
-let movimientos = [];
+let movimientos = JSON.parse(localStorage.getItem("movimientos")) || [];
 
-// LOGIN
-loginBtn.addEventListener('click', () => {
+const usuarios = [
+  { usuario: "admin", password: "1234", rol: "admin" },
+  { usuario: "almacen", password: "1234", rol: "encargado" },
+  { usuario: "empleado", password: "1234", rol: "empleado" }
+];
 
-  const usuario = document.getElementById('usuario').value;
+loginForm.addEventListener("submit", function (e) {
+  e.preventDefault();
 
-  const rol = document.getElementById('rol').value;
+  const usuario = usuarioInput.value.trim();
+  const password = passwordInput.value.trim();
+  const rol = rolInput.value;
 
-  if (usuario.trim() === '') {
+  const usuarioEncontrado = usuarios.find(function (u) {
+    return u.usuario === usuario && u.password === password && u.rol === rol;
+  });
 
-    alert('Ingresa un usuario');
-
+  if (!usuarioEncontrado) {
+    alert("Usuario, contraseña o rol incorrectos");
     return;
-
   }
 
-  usuarioRol = rol;
+  usuarioActivo = usuarioEncontrado.usuario;
+  usuarioRol = usuarioEncontrado.rol;
 
-  // OCULTAR PANTALLA DE INICIO
-  document.querySelector('.inicio-container')
-  .style.display = 'none';
+  loginPage.style.display = "none";
+  app.style.display = "block";
 
-  // MOSTRAR SISTEMA
-  app.style.display = 'block';
-
-  // MOSTRAR USUARIO Y ROL
-  document.getElementById('usuarioActivo')
-  .textContent = `${usuario} | ${rol.toUpperCase()}`;
-
-  // MOSTRAR ROL
-  rolActual.textContent = `Rol actual: ${rol}`;
+  usuarioActivoSpan.textContent = usuarioActivo;
+  rolActivoSpan.textContent = obtenerNombreRol(usuarioRol);
+  rolActual.textContent = "Rol actual: " + obtenerNombreRol(usuarioRol);
 
   cargarProductos();
-
   cargarMovimientos();
-
   actualizarDashboard();
-
+  aplicarPermisosPorRol();
 });
 
-// NAVEGACIÓN
-const botones = document.querySelectorAll('.menu-btn');
-
-botones.forEach(btn => {
-
-  btn.addEventListener('click', () => {
-
-    const seccion = btn.dataset.section;
-
-    document.getElementById(seccion).scrollIntoView({
-      behavior: 'smooth'
-    });
-
-  });
-
-});
-
-// CARGAR PRODUCTOS
-function cargarProductos() {
-
-  const tabla = document.getElementById('tablaProductos');
-
-  const select = document.getElementById('productoMovimiento');
-
-  tabla.innerHTML = '';
-
-  select.innerHTML = '';
-
-  productos.forEach((producto, index) => {
-
-    const fila = document.createElement('tr');
-
-    fila.innerHTML = `
-    
-      <td>${producto.nombre}</td>
-
-      <td>${producto.stock}</td>
-
-      <td>
-
-        <button 
-          class="editar-btn"
-          onclick="editarProducto(${index})"
-        >
-          Editar
-        </button>
-
-      </td>
-    
-    `;
-
-    tabla.appendChild(fila);
-
-    // SELECT
-    const option = document.createElement('option');
-
-    option.value = index;
-
-    option.textContent = producto.nombre;
-
-    select.appendChild(option);
-
-  });
-
+function obtenerNombreRol(rol) {
+  if (rol === "admin") return "Administrador";
+  if (rol === "encargado") return "Encargado de almacén";
+  if (rol === "empleado") return "Empleado";
+  return "";
 }
 
-// AGREGAR PRODUCTO
-document.getElementById('agregarProducto')
-.addEventListener('click', () => {
+logoutBtn.addEventListener("click", function () {
+  app.style.display = "none";
+  loginPage.style.display = "grid";
 
-  if (usuarioRol !== 'admin') {
+  usuarioInput.value = "";
+  passwordInput.value = "";
+  rolInput.value = "";
 
-    alert('Solo administrador puede agregar productos');
+  usuarioActivo = "";
+  usuarioRol = "";
+});
 
+document.querySelectorAll(".menu-btn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    const sectionId = btn.getAttribute("data-section");
+
+    document.querySelectorAll(".section").forEach(function (section) {
+      section.classList.remove("active");
+    });
+
+    document.getElementById(sectionId).classList.add("active");
+  });
+});
+
+agregarProductoBtn.addEventListener("click", function () {
+  const nombre = nombreProducto.value.trim();
+  const stock = Number(stockProducto.value);
+
+  if (usuarioRol !== "admin") {
+    alert("Solo el administrador puede agregar productos");
     return;
-
   }
 
-  const nombre = document.getElementById('nombreProducto').value;
-
-  const stock = parseInt(
-    document.getElementById('stockProducto').value
-  );
-
-  if (nombre.trim() === '' || isNaN(stock)) {
-
-    alert('Completa los campos');
-
+  if (nombre === "" || stockProducto.value === "") {
+    alert("Completa todos los campos");
     return;
+  }
 
+  if (stock < 0) {
+    alert("El stock no puede ser negativo");
+    return;
+  }
+
+  const existe = productos.some(function (p) {
+    return p.nombre.toLowerCase() === nombre.toLowerCase();
+  });
+
+  if (existe) {
+    alert("Ese producto ya existe");
+    return;
   }
 
   productos.push({
-
-    nombre,
-    stock
-
+    nombre: nombre,
+    stock: stock
   });
 
-  document.getElementById('nombreProducto').value = '';
-
-  document.getElementById('stockProducto').value = '';
-
+  guardarDatos();
   cargarProductos();
-
   actualizarDashboard();
 
+  nombreProducto.value = "";
+  stockProducto.value = "";
 });
 
-// EDITAR PRODUCTO
-function editarProducto(index) {
+function cargarProductos() {
+  tablaProductos.innerHTML = "";
+  productoMovimiento.innerHTML = "";
 
-  if (usuarioRol !== 'admin') {
+  productos.forEach(function (producto, index) {
+    const estado = producto.stock <= 3
+      ? '<span class="stock-bajo">Stock bajo</span>'
+      : '<span class="stock-ok">Disponible</span>';
 
-    alert('Solo administrador puede editar');
-
-    return;
-
-  }
-
-  const nuevoNombre = prompt(
-    'Nuevo nombre del producto:',
-    productos[index].nombre
-  );
-
-  if (nuevoNombre === null || nuevoNombre.trim() === '') {
-
-    return;
-
-  }
-
-  productos[index].nombre = nuevoNombre;
-
-  cargarProductos();
-
-}
-
-// BOTÓN ENTRADA
-document.getElementById('entradaBtn')
-.addEventListener('click', () => {
-
-  realizarMovimiento('Entrada');
-
-});
-
-// BOTÓN SALIDA
-document.getElementById('salidaBtn')
-.addEventListener('click', () => {
-
-  realizarMovimiento('Salida');
-
-});
-
-// REALIZAR MOVIMIENTO
-function realizarMovimiento(tipo) {
-
-  if (
-    usuarioRol !== 'admin' &&
-    usuarioRol !== 'encargado'
-  ) {
-
-    alert('No tienes permisos');
-
-    return;
-
-  }
-
-  const index = document.getElementById(
-    'productoMovimiento'
-  ).value;
-
-  const cantidad = parseInt(
-    document.getElementById('cantidadMovimiento').value
-  );
-
-  if (isNaN(cantidad) || cantidad <= 0) {
-
-    alert('Cantidad inválida');
-
-    return;
-
-  }
-
-  if (tipo === 'Salida') {
-
-    if (productos[index].stock < cantidad) {
-
-      alert('Stock insuficiente');
-
-      return;
-
-    }
-
-    productos[index].stock -= cantidad;
-
-  } else {
-
-    productos[index].stock += cantidad;
-
-  }
-
-  movimientos.push({
-
-    producto: productos[index].nombre,
-    tipo,
-    cantidad
-
-  });
-
-  document.getElementById('cantidadMovimiento').value = '';
-
-  cargarMovimientos();
-
-  cargarProductos();
-
-  actualizarDashboard();
-
-}
-
-// TABLA MOVIMIENTOS
-function cargarMovimientos() {
-
-  const tabla = document.getElementById(
-    'tablaMovimientos'
-  );
-
-  tabla.innerHTML = '';
-
-  movimientos.forEach(mov => {
-
-    const fila = document.createElement('tr');
-
-    fila.innerHTML = `
-    
-      <td>${mov.producto}</td>
-
-      <td>
-        ${mov.tipo}
-      </td>
-
-      <td>
-        ${mov.cantidad}
-      </td>
-    
+    tablaProductos.innerHTML += `
+      <tr>
+        <td>${producto.nombre}</td>
+        <td>${producto.stock}</td>
+        <td>${estado}</td>
+        <td>
+          <button class="editar-btn" onclick="editarProducto(${index})">Editar</button>
+          <button class="eliminar-btn" onclick="eliminarProducto(${index})">Eliminar</button>
+        </td>
+      </tr>
     `;
 
-    tabla.appendChild(fila);
-
+    productoMovimiento.innerHTML += `
+      <option value="${index}">${producto.nombre}</option>
+    `;
   });
-
 }
 
-// DASHBOARD
+function editarProducto(index) {
+  if (usuarioRol !== "admin") {
+    alert("Solo el administrador puede editar productos");
+    return;
+  }
+
+  const nuevoNombre = prompt("Nuevo nombre:", productos[index].nombre);
+  const nuevoStock = prompt("Nuevo stock:", productos[index].stock);
+
+  if (nuevoNombre === null || nuevoStock === null) {
+    return;
+  }
+
+  if (nuevoNombre.trim() === "" || Number(nuevoStock) < 0) {
+    alert("Datos inválidos");
+    return;
+  }
+
+  productos[index].nombre = nuevoNombre.trim();
+  productos[index].stock = Number(nuevoStock);
+
+  guardarDatos();
+  cargarProductos();
+  actualizarDashboard();
+}
+
+function eliminarProducto(index) {
+  if (usuarioRol !== "admin") {
+    alert("Solo el administrador puede eliminar productos");
+    return;
+  }
+
+  const confirmar = confirm("¿Seguro que deseas eliminar este producto?");
+
+  if (!confirmar) {
+    return;
+  }
+
+  productos.splice(index, 1);
+
+  guardarDatos();
+  cargarProductos();
+  actualizarDashboard();
+}
+
+entradaBtn.addEventListener("click", function () {
+  registrarMovimiento("Entrada");
+});
+
+salidaBtn.addEventListener("click", function () {
+  registrarMovimiento("Salida");
+});
+
+function registrarMovimiento(tipo) {
+  if (usuarioRol === "empleado") {
+    alert("El empleado solo puede consultar información");
+    return;
+  }
+
+  const index = Number(productoMovimiento.value);
+  const cantidad = Number(cantidadMovimiento.value);
+
+  if (productoMovimiento.value === "" || cantidadMovimiento.value === "") {
+    alert("Completa los datos del movimiento");
+    return;
+  }
+
+  if (cantidad <= 0) {
+    alert("La cantidad debe ser mayor a cero");
+    return;
+  }
+
+  if (tipo === "Salida" && cantidad > productos[index].stock) {
+    alert("No hay suficiente stock para realizar la salida");
+    return;
+  }
+
+  if (tipo === "Entrada") {
+    productos[index].stock += cantidad;
+  } else {
+    productos[index].stock -= cantidad;
+  }
+
+  movimientos.unshift({
+    producto: productos[index].nombre,
+    tipo: tipo,
+    cantidad: cantidad,
+    usuario: usuarioActivo,
+    fecha: new Date().toLocaleString()
+  });
+
+  guardarDatos();
+  cargarProductos();
+  cargarMovimientos();
+  actualizarDashboard();
+
+  cantidadMovimiento.value = "";
+}
+
+function cargarMovimientos() {
+  tablaMovimientos.innerHTML = "";
+
+  movimientos.forEach(function (mov) {
+    tablaMovimientos.innerHTML += `
+      <tr>
+        <td>${mov.producto}</td>
+        <td>${mov.tipo}</td>
+        <td>${mov.cantidad}</td>
+        <td>${mov.usuario}</td>
+        <td>${mov.fecha}</td>
+      </tr>
+    `;
+  });
+}
+
 function actualizarDashboard() {
+  totalProductos.textContent = productos.length;
 
-  document.getElementById('totalProductos')
-  .textContent = productos.length;
+  const totalStock = productos.reduce(function (total, producto) {
+    return total + producto.stock;
+  }, 0);
 
-  let totalStock = 0;
+  const bajos = productos.filter(function (producto) {
+    return producto.stock <= 3;
+  }).length;
 
-  let stockBajo = 0;
-
-  productos.forEach(p => {
-
-    totalStock += p.stock;
-
-    if (p.stock < 5) {
-
-      stockBajo++;
-
-    }
-
-  });
-
-  document.getElementById('stockTotal')
-  .textContent = totalStock;
-
-  document.getElementById('stockBajo')
-  .textContent = stockBajo;
-
+  stockTotal.textContent = totalStock;
+  stockBajo.textContent = bajos;
 }
 
-// EXPORTAR
-document.getElementById('exportarBtn')
-.addEventListener('click', () => {
+function aplicarPermisosPorRol() {
+  const botonesProductos = document.querySelectorAll("#productos button");
+  const botonesMovimientos = document.querySelectorAll("#movimientos button");
 
-  let texto = 'REPORTE CARFIX\\n\\n';
-
-  productos.forEach(p => {
-
-    texto += `${p.nombre} - Stock: ${p.stock}\\n`;
-
+  botonesProductos.forEach(function (btn) {
+    btn.disabled = false;
   });
 
-  const blob = new Blob([texto], {
-    type: 'text/plain'
+  botonesMovimientos.forEach(function (btn) {
+    btn.disabled = false;
   });
 
-  const link = document.createElement('a');
+  if (usuarioRol === "empleado") {
+    botonesProductos.forEach(function (btn) {
+      btn.disabled = true;
+    });
 
-  link.href = URL.createObjectURL(blob);
+    botonesMovimientos.forEach(function (btn) {
+      btn.disabled = true;
+    });
+  }
 
-  link.download = 'reporte_carfix.txt';
+  if (usuarioRol === "encargado") {
+    agregarProductoBtn.disabled = true;
+  }
+}
 
-  link.click();
+function guardarDatos() {
+  localStorage.setItem("productos", JSON.stringify(productos));
+  localStorage.setItem("movimientos", JSON.stringify(movimientos));
+}
 
+document.getElementById("exportarBtn").addEventListener("click", function () {
+  let reporte = "REPORTE CARFIX\n\n";
+
+  reporte += "PRODUCTOS:\n";
+  productos.forEach(function (p) {
+    reporte += `Producto: ${p.nombre} | Stock: ${p.stock}\n`;
+  });
+
+  reporte += "\nMOVIMIENTOS:\n";
+  movimientos.forEach(function (m) {
+    reporte += `${m.fecha} | ${m.tipo} | ${m.producto} | Cantidad: ${m.cantidad} | Usuario: ${m.usuario}\n`;
+  });
+
+  const archivo = new Blob([reporte], { type: "text/plain" });
+  const enlace = document.createElement("a");
+
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = "reporte-carfix.txt";
+  enlace.click();
 });
